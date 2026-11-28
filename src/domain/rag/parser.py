@@ -7,7 +7,7 @@ Extracts text content and document/page metadata from PDF files for RAG systems.
 import os
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
-import fitz  # PyMuPDF
+import pymupdf as fitz
 
 
 @dataclass

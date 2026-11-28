@@ -5,9 +5,8 @@ from langchain_ollama import ChatOllama, OllamaEmbeddings
 from src.infrastructure.file_handler import FileHandler
 from src.infrastructure.vector_store import SQLiteVectorStore
 from src.infrastructure.memory_store import MemoryVectorStore
-from src.infrastructure.pdf_parser import PDFTextParser
-from src.infrastructure.research_engine import ResearchEngine
-
+from src.domain.rag.parser import PDFTextParser
+from src.domain.research.research_engine import ResearchEngine
 from src.domain.rag.ingestion_service import IngestionService
 from src.domain.rag.retrieval_service import RetrievalService
 from src.domain.memory.memory_service import MemoryService
@@ -29,10 +28,7 @@ def build_app():
     pdf_parser = PDFTextParser()
     rag_store = SQLiteVectorStore(db_path=db_path, embeddings=rag_embeddings)
     memory_store = MemoryVectorStore(db_path=db_path, embeddings=memory_embeddings)
-    research_engine = ResearchEngine(
-        serp_api_key=os.getenv("SERPAPI_API_KEY"),
-        youtube_api_key=os.getenv("YOUTUBE_API_KEY"),
-    )
+    research_engine = ResearchEngine()
 
     # 3. Domain Services
     ingestion_service = IngestionService(parser=pdf_parser, vector_store=rag_store)
