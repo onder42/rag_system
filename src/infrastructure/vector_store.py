@@ -3,7 +3,7 @@ import sqlite3
 import struct
 from typing import Any, Dict, List
 import numpy as np
-from chunk import Chunk
+from src.domain.rag.chunk import Chunk
 
 
 class SQLiteVectorStore:

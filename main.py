@@ -1,8 +1,8 @@
 from langchain_ollama import OllamaEmbeddings
-from chunk import chunk_document
-from document import Document
-from parser import PDFTextParser
-from vector_store import SQLiteVectorStore
+from src.domain.rag.chunk import chunk_document
+from src.domain.rag.document import Document
+from src.domain.rag.parser import PDFTextParser
+from src.infrastructure.vector_store import SQLiteVectorStore
 
 if __name__ == "__main__":
 

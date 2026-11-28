@@ -1,5 +1,5 @@
 from .infrastructure import FileHandler
-from .services import ResearchService
+from .domain.research.research_service import ResearchService
 
 ResearchService = ResearchService
 FileHandler = FileHandler

@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.core import ResearchEngine 
+from src.domain.research import ResearchEngine 
 
 
 class ResearchService:

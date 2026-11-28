@@ -1,7 +1,7 @@
 import sqlite3
 import struct
 import numpy as np
-from models import MemoryRecord
+from src.domain.memory_v2.models import MemoryRecord
 
 class MemoryVectorStore:
     def __init__(self, db_path, embeddings):

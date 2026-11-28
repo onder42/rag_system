@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from typing import List, Optional
-from document import Document
+from src.domain.rag.document import Document
 
 @dataclass
 class Chunk:
