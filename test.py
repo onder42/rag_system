@@ -54,4 +54,17 @@ def build_app():
 
 if __name__ == "__main__":
     services = build_app()
-    # Cleanly call any service from here without touching internal setup
+
+    # 1. Test RAG Ingestion & Retrieval
+    #count = services["ingestion"].ingest_pdf("/home/chris/Desktop/agent_workspace/2604.25166v2.pdf")
+    #print(f"Ingested {count} chunks.")
+    #docs = services["retrieval"].search("What is the main topic of this paper?", k=3)
+    #print(f"Retrieved {len(docs)} chunks.")
+
+    # 2. Test Research Service
+    #youtube_search = services["research"].search_youtube("python")
+    #print("Wikipedia saved:", bool(youtube_search))
+
+    # 3. Test Chat + Vector Memory Service
+    #result = services["chat"].send_message("Hello! What is Domain-Driven Design?", thread_id="chris_session_01")
+    #print("\nAI Response:", result["response"].content)
