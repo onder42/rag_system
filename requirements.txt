@@ -1,0 +1,10 @@
+google-api-python-client
+python-dotenv
+requests
+wikipedia-api
+pymupdf
+langgraph
+langchain
+langchain-ollama
+numpy
+dotenv
