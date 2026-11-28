@@ -4,7 +4,7 @@ from langgraph.graph import StateGraph, START, END
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage
 from langchain_ollama import ChatOllama, OllamaEmbeddings
 
-from src.domain.memory_v2.memory import MemoryVectorStore
+from memory import MemoryVectorStore
 from langchain_core.runnables import RunnableConfig
 
 # Define your centralized graph state

@@ -12,7 +12,7 @@ if __name__ == "__main__":
     search_service = ResearchService(file_handler=file_handler)
     
     # 3. Target profile entity contract
-    target_topic = "Domain Driven Design"
+    target_topic = "Neural Networks"
     
     print(f"\n[Caller] Executing independent data routines for: '{target_topic}'...")
     
