@@ -62,8 +62,11 @@ if __name__ == "__main__":
     #print(f"Retrieved {len(docs)} chunks.")
 
     # 2. Test Research Service
-    #youtube_search = services["research"].search_youtube("python")
-    #print("Wikipedia saved:", bool(youtube_search))
+    #search_term = "SQL"
+    #youtube_search = services["research"].search_youtube(search_term)
+    #web_search = services["research"].search_web(search_term)
+    #youtube_search = services["research"].search_wikipedia(search_term)
+    #print("Searches saved:")
 
     # 3. Test Chat + Vector Memory Service
     #result = services["chat"].send_message("Hello! What is Domain-Driven Design?", thread_id="chris_session_01")
