@@ -84,4 +84,3 @@ class ResearchEngine:
         except Exception as e:
             print(f"YouTube API request failed: {e}")
             return None
-

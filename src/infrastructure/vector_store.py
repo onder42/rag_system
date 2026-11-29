@@ -1,21 +1,23 @@
+import os
 import json
 import sqlite3
 from typing import Any, Dict, List
-import numpy as np
-
 from src.domain.rag.chunk import Chunk
-from src.utils.vector_math import vector_to_blob, blob_to_vector, cosine_similarities
+from src.utils.vector_math import vector_to_blob, blob_to_vector
 
 
 class SQLiteVectorStore:
-    """SQLite persistence adapter for document chunks and embeddings."""
+    """Pure SQLite persistence adapter for document chunks and embeddings."""
 
-    def __init__(self, db_path: str, embeddings: Any):
+    def __init__(self, db_path: str):
         self.db_path = db_path
-        self.embeddings = embeddings
         self._init_db()
 
     def _init_db(self) -> None:
+        db_dir = os.path.dirname(self.db_path)
+        if db_dir:
+            os.makedirs(db_dir, exist_ok=True)
+
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS chunks (
@@ -28,14 +30,15 @@ class SQLiteVectorStore:
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_source ON chunks(source);")
 
-    def add_chunks(self, chunks: List[Chunk]) -> None:
+    def add_chunks(self, chunks: List[Chunk], vectors: List[List[float]]) -> None:
+        """Inserts pre-embedded chunks into the database."""
         if not chunks:
             return
+        if len(chunks) != len(vectors):
+            raise ValueError("chunks and vectors must have the same length.")
 
-        total = len(chunks)
         with sqlite3.connect(self.db_path) as conn:
-            for i, chunk in enumerate(chunks, 1):
-                vector = self.embeddings.embed_query(chunk.content)
+            for chunk, vector in zip(chunks, vectors):
                 blob = vector_to_blob(vector)
                 conn.execute(
                     """
@@ -49,38 +52,49 @@ class SQLiteVectorStore:
                         blob,
                     ),
                 )
-                print(f"Embedded & saved chunk {i}/{total}")
 
-    def _load_chunks(self):
+    def source_exists(self, source: str) -> bool:
+        """Checks if any chunks for the given source path already exist in SQLite."""
         with sqlite3.connect(self.db_path) as conn:
-            return conn.execute(
-                "SELECT id, content, metadata, embedding FROM chunks"
+            row = conn.execute(
+                "SELECT 1 FROM chunks WHERE source = ? LIMIT 1",
+                (source,),
+            ).fetchone()
+            return row is not None
+
+    def get_all_chunks(self) -> List[Dict[str, Any]]:
+        """Fetches all stored chunks and unpacked embedding arrays."""
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT id, source, content, metadata, embedding FROM chunks"
             ).fetchall()
 
-    def similarity_search(
-        self, query: str, k: int = 3, score_threshold: float = 0.0
-    ) -> List[Dict[str, Any]]:
-        rows = self._load_chunks()
-        if not rows:
-            return []
+        return [
+            {
+                "id": r[0],
+                "source": r[1],
+                "content": r[2],
+                "metadata": json.loads(r[3]),
+                "embedding": blob_to_vector(r[4]),
+            }
+            for r in rows
+        ]
 
-        query_vector = np.array(self.embeddings.embed_query(query), dtype=np.float32)
-        vectors = np.array([blob_to_vector(r[3]) for r in rows], dtype=np.float32)
+    def get_chunks_by_source(self, source: str) -> List[Dict[str, Any]]:
+        """Fetches all stored chunks for a specific document source."""
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT id, source, content, metadata, embedding FROM chunks WHERE source = ?",
+                (source,),
+            ).fetchall()
 
-        sims = cosine_similarities(vectors, query_vector)
-        sorted_indices = np.argsort(sims)[::-1]
-
-        results = []
-        for idx in sorted_indices:
-            score = float(sims[idx])
-            if score < score_threshold:
-                continue
-            if len(results) >= k:
-                break
-            results.append({
-                "id": rows[idx][0],
-                "content": rows[idx][1],
-                "metadata": json.loads(rows[idx][2]),
-                "score": score,
-            })
-        return results
+        return [
+            {
+                "id": r[0],
+                "source": r[1],
+                "content": r[2],
+                "metadata": json.loads(r[3]),
+                "embedding": blob_to_vector(r[4]),
+            }
+            for r in rows
+        ]
