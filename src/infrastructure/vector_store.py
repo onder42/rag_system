@@ -62,12 +62,18 @@ class SQLiteVectorStore:
             ).fetchone()
             return row is not None
 
-    def get_all_chunks(self) -> List[Dict[str, Any]]:
-        """Fetches all stored chunks and unpacked embedding arrays."""
+    def get_all_chunks(self, source: str | None = None) -> List[Dict[str, Any]]:
+        """Fetches all stored chunks or chunks filtered by source and unpacked embedding arrays."""
         with sqlite3.connect(self.db_path) as conn:
-            rows = conn.execute(
-                "SELECT id, source, content, metadata, embedding FROM chunks"
-            ).fetchall()
+            if source is not None:
+                rows = conn.execute(
+                    "SELECT id, source, content, metadata, embedding FROM chunks WHERE source = ?",
+                    (source,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT id, source, content, metadata, embedding FROM chunks"
+                ).fetchall()
 
         return [
             {

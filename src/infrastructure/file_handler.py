@@ -4,7 +4,8 @@ import json
 class FileHandler:
     """
     Blueprint responsible strictly for low-level file system
-    interactions like writing and reading serialized data.
+    interactions like writing and reading serialized data,
+    as well as reading text files (.txt, .md).
     """
     def save_json(self, data, file_path):
         """Serializes and writes a Python dictionary to a JSON file."""
@@ -27,3 +28,11 @@ class FileHandler:
 
         with open(file_path, "r", encoding="utf-8") as f:
             return json.load(f)
+
+    def read_text(self, file_path: str) -> str:
+        """Reads and returns the text content of a text or markdown file."""
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(f"File not found at: {file_path}")
+
+        with open(file_path, "r", encoding="utf-8") as f:
+            return f.read()

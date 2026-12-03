@@ -9,9 +9,7 @@ class RetrievalService:
         self.embeddings = embeddings
 
     def _fetch_candidates(self, source: Optional[str] = None) -> List[Dict[str, Any]]:
-        if source:
-            return self.vector_store.get_chunks_by_source(source)
-        return self.vector_store.get_all_chunks()
+        return self.vector_store.get_all_chunks(source=source)
 
     def search(
         self,

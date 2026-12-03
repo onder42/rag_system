@@ -58,3 +58,8 @@ class ChatService:
             {"user_input": user_input},
             config={"configurable": {"thread_id": thread_id}},
         )
+        
+    def call_llm(self, query):
+        return self.llm.invoke(query)
+        
+        
