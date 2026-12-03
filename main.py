@@ -1,5 +1,4 @@
 import os
-from dotenv import load_dotenv
 from langchain_ollama import ChatOllama, OllamaEmbeddings
 
 from src.infrastructure.file_handler import FileHandler
@@ -14,7 +13,6 @@ from src.domain.research.research_engine import ResearchEngine
 from src.domain.research.research_service import ResearchService
 
 def build_app():
-    load_dotenv()
     db_path = "data/rag.db"
 
     # 1. Models (single shared embedding model)
@@ -34,6 +32,7 @@ def build_app():
         parser=pdf_parser,
         vector_store=rag_store,
         embeddings=embeddings,
+        file_handler=file_handler,
     )
     retrieval_service = RetrievalService(
         vector_store=rag_store,
@@ -65,36 +64,15 @@ def build_app():
 
 if __name__ == "__main__":
     services = build_app()
-    
-    pdf_path = "/home/chris/Desktop/agent_workspace/2604.25166v2.pdf"
 
-    # 1. Ingest (skips automatically on repeat runs unless force=True)
-    count = services["ingestion"].ingest_pdf(pdf_path)
-    print(f"Ingested {count} new chunks.")
-
-    # 2. Standard Cosine Similarity Search
-    sim_docs = services["retrieval"].search("What is the main topic of this paper?", k=3)
-    print(f"Similarity retrieved {len(sim_docs)} chunks.")
-    for sim in sim_docs:
-        print(f"\n{sim}")
-
-    # 3. MMR Search (diverse chunks)
-    mmr_docs = services["retrieval"].mmr_search(
-        "What is the main topic of this paper?", k=3, lambda_mult=0.5
-    )
-    print(f"MMR retrieved {len(mmr_docs)} chunks.")
-    for doc in mmr_docs:
-        print(f"\n{doc}")
-
+    '''
     result = services["chat"].send_message(
         "Hello! What is Domain-Driven Design?",
         thread_id="chris_session_01",
     )
     print("\nAI Response:", result["response"].content)
     
-    # 2. Test Research Service
-    search_term = "SQL"
-    youtube_search = services["research"].search_youtube(search_term)
-    web_search = services["research"].search_web(search_term)
-    youtube_search = services["research"].search_wikipedia(search_term)
-    print("Searches saved:")
+    user_input = "Hello my name is Chris."
+    result = services["chat"].call_llm(user_input)
+    print(result)
+    '''
