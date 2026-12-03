@@ -25,7 +25,6 @@ class IngestionService:
         try:
             # 1. Fast indexed check against SQLite
             if not force and self.vector_store.source_exists(normalized_path):
-                app_logger.info(f"Document already present in store: {normalized_path}")
                 return 0
 
             if not os.path.exists(normalized_path):
@@ -64,7 +63,6 @@ class IngestionService:
             # 3. Chunk Document
             chunks = chunk_document(document=document)
             if not chunks:
-                app_logger.info(f"No chunks extracted from: {normalized_path}")
                 return 0
 
             # 4. Embed & Persist

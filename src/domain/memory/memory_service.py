@@ -2,7 +2,7 @@ from typing import Any, List
 import numpy as np
 from src.domain.memory.models import MemoryRecord
 from src.utils.vector_math import cosine_similarities
-from logs.logger import app_logger, error_logger
+from logs.logger import error_logger
 
 
 class MemoryService:
@@ -19,7 +19,6 @@ class MemoryService:
                 content=content,
                 vector=vector,
             )
-            app_logger.info(f"Recorded '{role}' memory for session '{session_id}'.")
         except Exception as e:
             error_logger.error(f"Failed to record memory for '{session_id}': {e}", exc_info=True)
 
@@ -52,9 +51,6 @@ class MemoryService:
                     )
                 )
 
-            app_logger.info(
-                f"Retrieved {len(memories)} memories for session '{session_id}'."
-            )
             return "\n".join([f"[{m.role}] {m.content}" for m in memories])
 
         except Exception as e:
