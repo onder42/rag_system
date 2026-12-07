@@ -16,7 +16,8 @@ class MemoryVectorStore:
         if db_dir:
             os.makedirs(db_dir, exist_ok=True)
 
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS memories (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,11 +28,15 @@ class MemoryVectorStore:
                 )
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_session ON memories(session_id);")
+            conn.commit()
+        finally:
+            conn.close()
 
     def add(self, session_id: str, role: str, content: str, vector: List[float]) -> None:
         """Inserts a pre-embedded memory record into SQLite."""
         blob = vector_to_blob(vector)
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             conn.execute(
                 """
                 INSERT INTO memories (session_id, role, content, embedding)
@@ -39,10 +44,14 @@ class MemoryVectorStore:
                 """,
                 (session_id, role, content, blob),
             )
+            conn.commit()
+        finally:
+            conn.close()
 
     def get_session_memories(self, session_id: str) -> List[Dict[str, Any]]:
         """Fetches all stored memories and unpacked embedding arrays for a session."""
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             rows = conn.execute(
                 """
                 SELECT id, role, content, embedding
@@ -51,6 +60,8 @@ class MemoryVectorStore:
                 """,
                 (session_id,),
             ).fetchall()
+        finally:
+            conn.close()
 
         return [
             {

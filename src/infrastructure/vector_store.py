@@ -18,7 +18,8 @@ class SQLiteVectorStore:
         if db_dir:
             os.makedirs(db_dir, exist_ok=True)
 
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS chunks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -29,6 +30,9 @@ class SQLiteVectorStore:
                 )
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_source ON chunks(source);")
+            conn.commit()
+        finally:
+            conn.close()
 
     def add_chunks(self, chunks: List[Chunk], vectors: List[List[float]]) -> None:
         """Inserts pre-embedded chunks into the database."""
@@ -37,7 +41,8 @@ class SQLiteVectorStore:
         if len(chunks) != len(vectors):
             raise ValueError("chunks and vectors must have the same length.")
 
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             for chunk, vector in zip(chunks, vectors):
                 blob = vector_to_blob(vector)
                 conn.execute(
@@ -52,19 +57,26 @@ class SQLiteVectorStore:
                         blob,
                     ),
                 )
+            conn.commit()
+        finally:
+            conn.close()
 
     def source_exists(self, source: str) -> bool:
         """Checks if any chunks for the given source path already exist in SQLite."""
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             row = conn.execute(
                 "SELECT 1 FROM chunks WHERE source = ? LIMIT 1",
                 (source,),
             ).fetchone()
             return row is not None
+        finally:
+            conn.close()
 
     def get_all_chunks(self, source: str | None = None) -> List[Dict[str, Any]]:
         """Fetches all stored chunks or chunks filtered by source and unpacked embedding arrays."""
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             if source is not None:
                 rows = conn.execute(
                     "SELECT id, source, content, metadata, embedding FROM chunks WHERE source = ?",
@@ -74,6 +86,8 @@ class SQLiteVectorStore:
                 rows = conn.execute(
                     "SELECT id, source, content, metadata, embedding FROM chunks"
                 ).fetchall()
+        finally:
+            conn.close()
 
         return [
             {
@@ -88,11 +102,14 @@ class SQLiteVectorStore:
 
     def get_chunks_by_source(self, source: str) -> List[Dict[str, Any]]:
         """Fetches all stored chunks for a specific document source."""
-        with sqlite3.connect(self.db_path) as conn:
+        conn = sqlite3.connect(self.db_path)
+        try:
             rows = conn.execute(
                 "SELECT id, source, content, metadata, embedding FROM chunks WHERE source = ?",
                 (source,),
             ).fetchall()
+        finally:
+            conn.close()
 
         return [
             {

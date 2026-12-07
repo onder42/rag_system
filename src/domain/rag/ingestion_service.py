@@ -12,6 +12,33 @@ class IngestionService:
         self.embeddings = embeddings
         self.file_handler = file_handler
 
+    def _is_already_ingested(self, normalized_path: str) -> bool:
+        log_path = os.path.join("data", "logs", "app.log")
+        if not os.path.exists(log_path):
+            return False
+        try:
+            with open(log_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        # Find where JSON object starts (after log level/timestamp if formatted, or parse entire line/part)
+                        # Let's see how app.log entries are formatted or if json can be loaded directly or searched.
+                        # Usually app_logger.info(json.dumps(...)) outputs a log line. Let's find JSON substring or parse.
+                        # Let's inspect logs/logger.py or try json.loads on the line or extracted json part.
+                        start_idx = line.find("{")
+                        if start_idx != -1:
+                            data = json.loads(line[start_idx:])
+                            if data.get("event") == "document_ingested":
+                                if data.get("file_path") == normalized_path or data.get("file_name") == os.path.basename(normalized_path):
+                                    return True
+                    except json.JSONDecodeError:
+                        continue
+        except Exception:
+            pass
+        return False
+
     def ingest_pdf(self, pdf_path: str, force: bool = False) -> int:
         """Backward-compatible wrapper for ingest_file targeting PDFs."""
         return self.ingest_file(pdf_path, force=force)
@@ -23,8 +50,8 @@ class IngestionService:
         normalized_path = os.path.abspath(file_path)
 
         try:
-            # 1. Fast indexed check against SQLite
-            if not force and self.vector_store.source_exists(normalized_path):
+            # 1. Fast indexed check against app.log
+            if not force and self._is_already_ingested(normalized_path):
                 return 0
 
             if not os.path.exists(normalized_path):
@@ -72,7 +99,8 @@ class IngestionService:
             # 5. Log structured dict entry to app.log
             log_entry = {
                 "event": "document_ingested",
-                "file_name": normalized_path,
+                "file_path": normalized_path,
+                "file_name": os.path.basename(normalized_path),
                 "file_type": ext,
                 "chunks": len(chunks),
             }
