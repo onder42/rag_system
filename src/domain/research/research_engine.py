@@ -14,9 +14,9 @@ class ResearchEngine:
     Blueprint responsible for orchestrating web data collection
     and managing a FileHandler to cache the results.
     """
-    def __init__(self):
-        self.serp_api_key = SERPAPI_API_KEY
-        self.youtube_api_key = YOUTUBE_API_KEY
+    def __init__(self, serp_api_key=None, youtube_api_key=None):
+        self.serp_api_key = serp_api_key if serp_api_key is not None else os.getenv("SERPAPI_API_KEY")
+        self.youtube_api_key = youtube_api_key if youtube_api_key is not None else os.getenv("YOUTUBE_API_KEY")
 
     def fetch_wikipedia_data(self, topic):
         """

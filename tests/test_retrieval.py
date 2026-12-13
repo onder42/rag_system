@@ -77,3 +77,4 @@ def test_retrieval_k_zero_or_empty_query(tmp_path):
     # Also verify k=0 behaves cleanly
     results_k0 = retrieval.search(query="test", k=0)
     assert results_k0 == []
+

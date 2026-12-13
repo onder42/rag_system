@@ -65,15 +65,18 @@ def build_app():
 
 if __name__ == "__main__":
     services = build_app()
-    '''
-    pdf_path = "/home/chris/Desktop/agent_workspace/2604.25166v2.pdf"
 
-    # 1. Ingest (skips automatically on repeat runs unless force=True)
-    count = services["ingestion"].ingest_pdf(pdf_path)
-    print(f"Ingested {count} new chunks.")
+    '''
+    pdf_paths = ["/home/chris/Desktop/agent_workspace/2604.25166v2.pdf", 
+                 "/home/chris/Desktop/agent_workspace/Beginner's step-by-step guide to using Git.txt"]
+    
+    for pdf_path in pdf_paths:
+        # 1. Ingest (skips automatically on repeat runs unless force=True)
+        count = services["ingestion"].ingest_pdf(pdf_path)
+        print(f"Ingested {count} new chunks.")
 
     # 2. Standard Cosine Similarity Search
-    sim_docs = services["retrieval"].search("What is the main topic of this paper?", k=3)
+    sim_docs = services["retrieval"].search("How do I clone a git repo?", k=3)
     print(f"Similarity retrieved {len(sim_docs)} chunks.")
     for sim in sim_docs:
         print(f"\n{sim}")
@@ -86,16 +89,18 @@ if __name__ == "__main__":
     for doc in mmr_docs:
         print(f"\n{doc}")
 
+    
     result = services["chat"].send_message(
         "Hello! What is Domain-Driven Design?",
         thread_id="chris_session_01",
     )
     print("\nAI Response:", result["response"].content)
-
     '''
+
     # 2. Test Research Service
     search_term = "SQL"
     youtube_search = services["research"].search_youtube(search_term)
     web_search = services["research"].search_web(search_term)
     youtube_search = services["research"].search_wikipedia(search_term)
     print("Searches saved:")
+    

@@ -1,7 +1,6 @@
-import os
-import sqlite3
 from typing import Any, Dict, List
 from src.utils.vector_math import vector_to_blob, blob_to_vector
+from src.infrastructure.sqlite_connection import SQLiteConnectionManager
 
 
 class MemoryVectorStore:
@@ -9,15 +8,11 @@ class MemoryVectorStore:
 
     def __init__(self, db_path: str):
         self.db_path = db_path
+        self.conn_manager = SQLiteConnectionManager(db_path)
         self._init_db()
 
     def _init_db(self) -> None:
-        db_dir = os.path.dirname(self.db_path)
-        if db_dir:
-            os.makedirs(db_dir, exist_ok=True)
-
-        conn = sqlite3.connect(self.db_path)
-        try:
+        with self.conn_manager.connect() as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS memories (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,15 +23,11 @@ class MemoryVectorStore:
                 )
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_session ON memories(session_id);")
-            conn.commit()
-        finally:
-            conn.close()
 
     def add(self, session_id: str, role: str, content: str, vector: List[float]) -> None:
         """Inserts a pre-embedded memory record into SQLite."""
         blob = vector_to_blob(vector)
-        conn = sqlite3.connect(self.db_path)
-        try:
+        with self.conn_manager.connect() as conn:
             conn.execute(
                 """
                 INSERT INTO memories (session_id, role, content, embedding)
@@ -44,14 +35,10 @@ class MemoryVectorStore:
                 """,
                 (session_id, role, content, blob),
             )
-            conn.commit()
-        finally:
-            conn.close()
 
     def get_session_memories(self, session_id: str) -> List[Dict[str, Any]]:
         """Fetches all stored memories and unpacked embedding arrays for a session."""
-        conn = sqlite3.connect(self.db_path)
-        try:
+        with self.conn_manager.connect() as conn:
             rows = conn.execute(
                 """
                 SELECT id, role, content, embedding
@@ -60,8 +47,6 @@ class MemoryVectorStore:
                 """,
                 (session_id,),
             ).fetchall()
-        finally:
-            conn.close()
 
         return [
             {

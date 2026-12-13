@@ -15,17 +15,20 @@ class ResearchService:
     def search_wikipedia(self, topic: str):
         output_path = self.create_save_path(topic, "wikipedia")
         page_data = self.engine.fetch_wikipedia_data(topic)
-        self.file_handler.save_json(page_data, output_path)
+        if page_data is not None:
+            self.file_handler.save_json(page_data, output_path)
         return page_data
 
     def search_web(self, topic: str):
         output_path = self.create_save_path(topic, "web_search")
         search_data = self.engine.fetch_web_search(topic)
-        self.file_handler.save_json(search_data, output_path)
+        if search_data is not None:
+            self.file_handler.save_json(search_data, output_path)
         return search_data
 
     def search_youtube(self, topic: str, max_results: int = 10):
         output_path = self.create_save_path(topic, "youtube")
         youtube_data = self.engine.fetch_youtube_search(topic, max_results=max_results)
-        self.file_handler.save_json(youtube_data, output_path)
+        if youtube_data is not None:
+            self.file_handler.save_json(youtube_data, output_path)
         return youtube_data
